@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, Plus, Ticket } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import loginShot from "@/assets/filmmaker-login.jpg";
@@ -139,6 +139,45 @@ const screens = [
     src: agreementsShot,
     alt: "Agreements",
     height: 789,
+  },
+];
+
+const aboutHighlights = [
+  {
+    title: "Exclusive Hidden Gems",
+    desc: "Rare, handpicked stories and overlooked masterpieces curated beyond algorithmic feeds.",
+    side: "left" as const,
+    slot: "top" as const,
+  },
+  {
+    title: "Indie Filmmaker Cinema",
+    desc: "Bold, original films brought directly from independent voices and emerging directors.",
+    side: "left" as const,
+    slot: "middle" as const,
+  },
+  {
+    title: "Multi-Regional Languages",
+    desc: "Explore cinema across regional languages and local dialects with authentic storytelling.",
+    side: "left" as const,
+    slot: "bottom" as const,
+  },
+  {
+    title: "Award-Winning Films",
+    desc: "Festival favorites, critically acclaimed selections, and celebrated craft in one place.",
+    side: "right" as const,
+    slot: "top" as const,
+  },
+  {
+    title: "Android, iOS & TV Support",
+    desc: "Built natively for mobile, Smart TV, and Web so your cinema follows every screen.",
+    side: "right" as const,
+    slot: "middle" as const,
+  },
+  {
+    title: "Zero-Latency Offline Watch",
+    desc: "Download titles ahead of time for instant, buffer-free playback anywhere, anytime.",
+    side: "right" as const,
+    slot: "bottom" as const,
   },
 ];
 
@@ -291,6 +330,56 @@ function Index() {
   const [activeTrailer, setActiveTrailer] = useState<Film | null>(null);
   const screen = screens[screenIndex] ?? screens[0];
 
+  const aboutStageRef = useRef<HTMLDivElement>(null);
+  const [aboutVisible, setAboutVisible] = useState(false);
+  const [activeAboutIndex, setActiveAboutIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    const node = aboutStageRef.current;
+    if (!node) return;
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setAboutVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setAboutVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const onAboutPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      e.pointerType !== "mouse" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const el = aboutStageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const my = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    el.style.setProperty("--mx", mx.toFixed(3));
+    el.style.setProperty("--my", my.toFixed(3));
+  };
+
+  const onAboutPointerLeave = () => {
+    const el = aboutStageRef.current;
+    if (!el) return;
+    el.style.setProperty("--mx", "0");
+    el.style.setProperty("--my", "0");
+  };
+
   return (
     <div>
       <header className="cb-topbar">
@@ -305,22 +394,14 @@ function Index() {
         </nav>
         <div className="cb-nav-actions">
           <a
-            className="cb-nav-cta cb-nav-cta-primary"
+            className="cb-nav-link cb-nav-link-primary"
             href="#join"
             onClick={() => setJoinMode("audience")}
           >
-            <Ticket aria-hidden />
-            <span>
-              <small>For audience</small>
-              <b>Get early access</b>
-            </span>
+            Get early access
           </a>
-          <a className="cb-nav-cta" href="#join" onClick={() => setJoinMode("filmmaker")}>
-            <Clapperboard aria-hidden />
-            <span>
-              <small>For filmmakers</small>
-              <b>Join as a filmmaker</b>
-            </span>
+          <a className="cb-nav-link" href="#join" onClick={() => setJoinMode("filmmaker")}>
+            Join as a filmmaker
           </a>
         </div>
       </header>
@@ -496,78 +577,123 @@ function Index() {
           </div>
         </section>
 
-        {/* About Us */}
-        <section className="cb-slide" id="about">
-          <div className="cb-split">
-            <div>
-              <h2>About Us</h2>
-              <p className="cb-lead">
-                CineBenk is built around a simple idea: great cinema deserves a dedicated stage, and
-                the people who make it deserve full control and transparency.
-              </p>
-              <p className="cb-lead">
-                From independent voices and regional storytelling to mainstream releases, CineBenk
-                brings curated cinema together on Android, iOS, Smart TV, and Web.
-              </p>
-            </div>
-            <dl className="cb-about-grid">
-              <div className="cb-card">
-                <dt>Curated cinema</dt>
-                <dd>Regional, independent, and commercial mainstream films side by side.</dd>
-              </div>
-              <div className="cb-card">
-                <dt>Filmmaker-first</dt>
-                <dd>
-                  Direct uploads, flexible pricing, transparent agreements, and live analytics.
-                </dd>
-              </div>
-              <div className="cb-card">
-                <dt>4 screens</dt>
-                <dd>Built for Android, iOS, Smart TV, and Web from day one.</dd>
-              </div>
-              <div className="cb-card">
-                <dt>April 2027</dt>
-                <dd>Tentative platform launch, with early access open now.</dd>
-              </div>
-            </dl>
+        {/* About Us with center mobile showcase */}
+        <section className="cb-slide cb-about-section" id="about">
+          <div className="cb-about-head">
+            <h2>About Us</h2>
+            <p className="cb-lead">
+              CineBenk gives great cinema a dedicated stage—bringing regional, independent, and
+              mainstream films together across Android, iOS, Smart TV, and Web while giving
+              filmmakers full control, transparent terms, and direct earnings.
+            </p>
           </div>
-        </section>
 
-        {/* Prototype: viewer app */}
-        <section className="cb-slide alt" id="prototype">
-          <div className="cb-proto">
-            <div className="cb-phone">
-              <div className="cb-screen">
-                <img
-                  src={viewerHome}
-                  alt="CineBenk viewer app home screen prototype"
-                  width={390}
-                  height={834}
-                  loading="lazy"
-                />
+          <div
+            ref={aboutStageRef}
+            className={`cb-about-stage ${aboutVisible ? "is-visible" : ""}`}
+            onPointerMove={onAboutPointerMove}
+            onPointerLeave={onAboutPointerLeave}
+          >
+            <svg
+              className="cb-about-traces"
+              viewBox="0 0 1000 560"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="cb-trace-left" x1="100%" y1="0%" x2="0%" y2="0%">
+                  <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="var(--primary-glow)" stopOpacity="0.2" />
+                </linearGradient>
+                <linearGradient id="cb-trace-right" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="var(--primary-glow)" stopOpacity="0.2" />
+                </linearGradient>
+              </defs>
+              {[
+                { d: "M 410 195 C 375 195, 360 95, 326 95", cx: 326, cy: 95, side: "left" },
+                { d: "M 410 280 C 375 280, 360 280, 326 280", cx: 326, cy: 280, side: "left" },
+                { d: "M 410 365 C 375 365, 360 465, 326 465", cx: 326, cy: 465, side: "left" },
+                { d: "M 590 195 C 625 195, 640 95, 674 95", cx: 674, cy: 95, side: "right" },
+                { d: "M 590 280 C 625 280, 640 280, 674 280", cx: 674, cy: 280, side: "right" },
+                { d: "M 590 365 C 625 365, 640 465, 674 465", cx: 674, cy: 465, side: "right" },
+              ].map((trace, index) => (
+                <g
+                  key={trace.d}
+                  className={`cb-trace-group ${activeAboutIndex === index ? "is-active" : ""}`}
+                >
+                  <path
+                    className="cb-trace-line"
+                    d={trace.d}
+                    stroke={`url(#cb-trace-${trace.side})`}
+                    style={{ "--trace-delay": `${180 + index * 90}ms` } as React.CSSProperties}
+                  />
+                  <path
+                    className="cb-trace-pulse"
+                    d={trace.d}
+                    style={{ "--pulse-delay": `${index * 0.55}s` } as React.CSSProperties}
+                  />
+                  <circle
+                    className="cb-trace-dot"
+                    cx={trace.cx}
+                    cy={trace.cy}
+                    r="4"
+                    style={{ "--trace-delay": `${420 + index * 90}ms` } as React.CSSProperties}
+                  />
+                </g>
+              ))}
+            </svg>
+
+            {(["left", "right"] as const).map((side) => (
+              <div key={side} className={`cb-about-col cb-about-col-${side}`}>
+                {aboutHighlights
+                  .map((item, idx) => ({ item, idx }))
+                  .filter(({ item }) => item.side === side)
+                  .map(({ item, idx }) => (
+                    <article
+                      key={item.title}
+                      className={`cb-about-box cb-about-box-${item.side} cb-about-box-${item.slot}`}
+                      style={
+                        {
+                          "--box-delay": `${160 + idx * 110}ms`,
+                          "--float-delay": `${idx * -1.1}s`,
+                          "--shimmer-delay": `${idx * 1.15}s`,
+                        } as React.CSSProperties
+                      }
+                      onMouseEnter={() => setActiveAboutIndex(idx)}
+                      onMouseLeave={() => setActiveAboutIndex(null)}
+                    >
+                      <div className="cb-about-box-inner">
+                        <h3>{item.title}</h3>
+                        <p>{item.desc}</p>
+                      </div>
+                    </article>
+                  ))}
               </div>
-            </div>
-            <div>
-              <h2>Start with the home screen.</h2>
-              <p className="cb-lead">
-                A cinema-first home screen: one featured film, then the films picked for you and the
-                ones you left halfway.
-              </p>
-              <ul className="cb-bullets">
-                <li>Featured title with Play and Watchlist actions</li>
-                <li>Films, Short films, and Documentary tabs, always one tap away</li>
-                <li>“Selected for you” and “Continue watching” rows</li>
-              </ul>
-              <p className="cb-platforms">
-                Shown here on mobile. The same experience is planned for Android, iOS, Smart TV, and
-                Web.
-              </p>
+            ))}
+
+            <div className="cb-about-phone-wrap">
+              <div className="cb-phone-aura" aria-hidden="true" />
+              <div className="cb-phone-ring" aria-hidden="true" />
+              <div className="cb-phone-ring cb-phone-ring-2" aria-hidden="true" />
+              <div className="cb-phone">
+                <div className="cb-screen">
+                  <img
+                    src={viewerHome}
+                    alt="CineBenk viewer app home screen prototype"
+                    width={935}
+                    height={2000}
+                    loading="lazy"
+                  />
+                  <span className="cb-screen-sheen" aria-hidden="true" />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Filmmaker dashboard: sign-in and workspace screens in one slider */}
-        <section className="cb-slide" id="dashboard">
+        <section className="cb-slide alt" id="dashboard">
           <div className="cb-head" style={{ marginBottom: 24 }}>
             <h2 style={{ maxWidth: "none" }}>A glimpse of how it works.</h2>
             <p className="cb-lead">
@@ -649,7 +775,7 @@ function Index() {
         </section>
 
         {/* Sign-up forms */}
-        <section className="cb-slide alt has-forms" id="join">
+        <section className="cb-slide has-forms" id="join">
           <div className="cb-split" style={{ alignItems: "center" }}>
             <div>
               <h2>Be there from day one.</h2>
@@ -662,7 +788,7 @@ function Index() {
         </section>
 
         {/* For viewers: key points that expand */}
-        <section className="cb-slide" id="why">
+        <section className="cb-slide alt" id="why">
           <div className="cb-split">
             <div className="cb-points-head">
               <p className="cb-eyebrow">For viewers</p>
@@ -678,7 +804,7 @@ function Index() {
         </section>
 
         {/* For filmmakers: key points that expand */}
-        <section className="cb-slide alt" id="filmmakers">
+        <section className="cb-slide" id="filmmakers">
           <div className="cb-split">
             <div className="cb-points-head">
               <p className="cb-eyebrow">For filmmakers</p>
