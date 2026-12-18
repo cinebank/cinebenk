@@ -1,4 +1,4 @@
-import type { AudienceInput, FilmmakerInput } from "./signups";
+import type { AudienceInput, FilmCategory, FilmmakerInput } from "./signups";
 
 export type AudienceCreate = {
   name: string;
@@ -15,7 +15,21 @@ export type FilmmakerCreate = {
   name: string;
   phone_number: string;
   email: string;
-  profile_link: string | null;
+  state_province: string;
+  country: string;
+  film_title: string;
+  director_name: string;
+  producer_name: string;
+  film_category: FilmCategory;
+  duration_minutes: number;
+  language: string;
+  genre: string;
+  year_of_completion: number;
+  screener_link: string;
+  screener_password: string | null;
+  trailer_link: string | null;
+  synopsis: string;
+  declaration_accepted: boolean;
 };
 
 export type FilmmakerResponse = FilmmakerCreate & {
@@ -36,10 +50,24 @@ const DEFAULT_API_BASE_URL = "https://api.cinebenk.com";
 
 const apiFieldToFormField: Record<string, string> = {
   name: "name",
-  email: "email",
   mobile_number: "phone",
   phone_number: "phone",
-  profile_link: "profileLink",
+  email: "email",
+  state_province: "state",
+  country: "country",
+  film_title: "filmTitle",
+  director_name: "directorName",
+  producer_name: "producerName",
+  film_category: "filmCategory",
+  duration_minutes: "durationMinutes",
+  language: "language",
+  genre: "genre",
+  year_of_completion: "completionYear",
+  screener_link: "screenerLink",
+  screener_password: "screenerPassword",
+  trailer_link: "trailerLink",
+  synopsis: "synopsis",
+  declaration_accepted: "declaration",
 };
 
 export function getApiBaseUrl(): string {
@@ -81,7 +109,7 @@ function parseApiError(
   return { error: `API responded with status ${status}` };
 }
 
-async function postSignup<TBody extends AudienceCreate | FilmmakerCreate>(
+async function postSubmission<TBody extends AudienceCreate | FilmmakerCreate>(
   path: "/api/audience" | "/api/filmmakers",
   body: TBody,
   trap: string | undefined,
@@ -127,20 +155,34 @@ async function postSignup<TBody extends AudienceCreate | FilmmakerCreate>(
 }
 
 export async function submitFilmmakerSignup(data: FilmmakerInput): Promise<SignupResult> {
-  return postSignup(
+  return postSubmission(
     "/api/filmmakers",
     {
       name: data.name,
       phone_number: data.phone,
       email: data.email,
-      profile_link: data.profileLink ? data.profileLink : null,
+      state_province: data.state,
+      country: data.country,
+      film_title: data.filmTitle,
+      director_name: data.directorName,
+      producer_name: data.producerName,
+      film_category: data.filmCategory,
+      duration_minutes: data.durationMinutes,
+      language: data.language,
+      genre: data.genre,
+      year_of_completion: data.completionYear,
+      screener_link: data.screenerLink,
+      screener_password: data.screenerPassword ? data.screenerPassword : null,
+      trailer_link: data.trailerLink ? data.trailerLink : null,
+      synopsis: data.synopsis,
+      declaration_accepted: data.declaration,
     },
     data.trap,
   );
 }
 
 export async function submitAudienceSignup(data: AudienceInput): Promise<SignupResult> {
-  return postSignup(
+  return postSubmission(
     "/api/audience",
     {
       name: data.name,

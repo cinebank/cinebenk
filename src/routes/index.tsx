@@ -10,7 +10,11 @@ import catalogShot from "@/assets/workspace-catalog.png";
 import earningsShot from "@/assets/workspace-earnings.jpg";
 import overviewShot from "@/assets/workspace-overview.jpg";
 import submissionsShot from "@/assets/workspace-submissions.jpg";
-import { JoinForm, type JoinMode } from "@/components/SignupForms";
+import {
+  EarlyAccessDialog,
+  FilmSubmissionForm,
+  SUBMISSION_GUIDELINES,
+} from "@/components/SignupForms";
 import { BrandMark, SiteFooter } from "@/components/SiteFooter";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { films, type Film } from "@/data/films";
@@ -326,7 +330,7 @@ function Index() {
     setScreenIndex(Math.round(track.scrollLeft / track.clientWidth));
   };
   const [screenIndex, setScreenIndex] = useState(0);
-  const [joinMode, setJoinMode] = useState<JoinMode>("audience");
+  const [earlyAccessOpen, setEarlyAccessOpen] = useState(false);
   const [activeTrailer, setActiveTrailer] = useState<Film | null>(null);
   const screen = screens[screenIndex] ?? screens[0];
 
@@ -390,18 +394,13 @@ function Index() {
         <nav className="cb-navlinks" aria-label="Sections">
           <a href="#top">Home</a>
           <a href="#about">About Us</a>
+          <a href="#dashboard">Filmmaker Room</a>
           <a href="#why">Why CineBenk</a>
         </nav>
         <div className="cb-nav-actions">
-          <a
-            className="cb-nav-link cb-nav-link-primary"
-            href="#join"
-            onClick={() => setJoinMode("audience")}
-          >
-            Get early access
-          </a>
-          <a className="cb-nav-link" href="#join" onClick={() => setJoinMode("filmmaker")}>
-            Join as a filmmaker
+          <a className="cb-nav-submit-btn" href="#submit">
+            <Clapperboard aria-hidden />
+            <span>Submit Your Film</span>
           </a>
         </div>
       </header>
@@ -774,16 +773,38 @@ function Index() {
           </div>
         </section>
 
-        {/* Sign-up forms */}
-        <section className="cb-slide has-forms" id="join">
-          <div className="cb-split" style={{ alignItems: "center" }}>
-            <div>
-              <h2>Be there from day one.</h2>
-              <p className="cb-lead">
-                Whether you watch films or make them, choose your side and leave your details.
-              </p>
-            </div>
-            <JoinForm mode={joinMode} onModeChange={setJoinMode} />
+        {/* Film Submission */}
+        <section className="cb-slide has-forms cb-submit-section" id="submit">
+          <div className="cb-submit-head">
+            <p className="cb-eyebrow cb-eyebrow-line">Filmmaker Submissions</p>
+            <h2>
+              Submit Your <span className="cb-red">Film</span>
+            </h2>
+            <p className="cb-lead">
+              Great stories deserve to be seen. Submit your film to Cinebenk and become part of a
+              curated world of independent cinema.
+            </p>
+          </div>
+
+          <div className="cb-submit-layout">
+            <aside className="cb-guidelines-card" aria-labelledby="submission-guidelines-heading">
+              <div className="cb-guidelines-head">
+                <p className="cb-eyebrow" style={{ marginBottom: 8 }}>
+                  Before you submit
+                </p>
+                <h3 id="submission-guidelines-heading">Submission Guidelines</h3>
+              </div>
+              <ol className="cb-guidelines-list">
+                {SUBMISSION_GUIDELINES.map((rule, index) => (
+                  <li key={rule}>
+                    <span className="cb-num">{pad(index + 1)}</span>
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+
+            <FilmSubmissionForm />
           </div>
         </section>
 
@@ -829,25 +850,23 @@ function Index() {
             first, and so do the people who make it.
           </p>
           <div className="cb-cta">
-            <a
-              className="cb-btn cb-btn-primary"
-              href="#join"
-              onClick={() => setJoinMode("audience")}
+            <a className="cb-btn cb-btn-primary" href="#submit">
+              Submit Your Film
+            </a>
+            <button
+              type="button"
+              className="cb-btn cb-btn-ghost cursor-pointer"
+              onClick={() => setEarlyAccessOpen(true)}
             >
               Get early access
-            </a>
-            <a
-              className="cb-btn cb-btn-ghost"
-              href="#join"
-              onClick={() => setJoinMode("filmmaker")}
-            >
-              Join as a filmmaker
-            </a>
+            </button>
           </div>
         </section>
       </main>
 
       <SiteFooter />
+
+      <EarlyAccessDialog open={earlyAccessOpen} onOpenChange={setEarlyAccessOpen} />
 
       <Dialog
         open={activeTrailer !== null}

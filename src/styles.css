@@ -264,6 +264,103 @@
   .cb-nav-link-primary:hover {
     color: var(--foreground);
   }
+  .cb-nav-submit-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--foreground) 12%, var(--primary)),
+      var(--primary)
+    );
+    border: 1px solid color-mix(in oklab, var(--primary-glow) 60%, var(--primary));
+    color: var(--primary-foreground);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow:
+      0 0 22px color-mix(in oklab, var(--primary) 45%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--foreground) 28%, transparent);
+    transition:
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.2s ease,
+      box-shadow 0.25s ease;
+    animation: cb-nav-btn-glow 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+  .cb-nav-submit-btn span,
+  .cb-nav-submit-btn svg {
+    position: relative;
+    z-index: 1;
+  }
+  .cb-nav-submit-btn svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+  }
+  .cb-nav-submit-btn::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -60%;
+    width: 52%;
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      color-mix(in oklab, var(--foreground) 18%, transparent) 38%,
+      color-mix(in oklab, var(--foreground) 55%, transparent) 50%,
+      color-mix(in oklab, var(--foreground) 18%, transparent) 62%,
+      transparent 90%
+    );
+    transform: translateX(0) skewX(-22deg);
+    pointer-events: none;
+    animation: cb-nav-btn-shine 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+  .cb-nav-submit-btn:hover {
+    transform: translateY(-1px);
+    background: var(--primary-hover);
+    box-shadow:
+      0 4px 30px color-mix(in oklab, var(--primary) 68%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--foreground) 36%, transparent);
+  }
+  @keyframes cb-nav-btn-shine {
+    0% {
+      transform: translateX(0) skewX(-22deg);
+    }
+    52%,
+    100% {
+      transform: translateX(460%) skewX(-22deg);
+    }
+  }
+  @keyframes cb-nav-btn-glow {
+    0%,
+    100% {
+      box-shadow:
+        0 0 18px color-mix(in oklab, var(--primary) 36%, transparent),
+        inset 0 1px 0 color-mix(in oklab, var(--foreground) 22%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 0 32px color-mix(in oklab, var(--primary) 65%, transparent),
+        inset 0 1px 0 color-mix(in oklab, var(--foreground) 34%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-nav-submit-btn {
+      animation: none;
+    }
+    .cb-nav-submit-btn::after {
+      display: none;
+      animation: none;
+    }
+  }
   .cb-nav-cta {
     display: inline-flex;
     align-items: center;
@@ -1615,6 +1712,80 @@
     opacity: 1;
   }
 
+  /* Film Submission */
+  .cb-submit-section {
+    overflow: clip;
+    background:
+      radial-gradient(
+        52vw 42vw at 15% 24%,
+        color-mix(in oklab, var(--primary) 10%, transparent),
+        transparent 68%
+      ),
+      var(--background);
+  }
+  .cb-submit-head {
+    max-width: 68ch;
+    margin-bottom: clamp(32px, 5vh, 52px);
+  }
+  .cb-submit-head h2 {
+    max-width: none;
+  }
+  .cb-submit-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.35fr);
+    gap: clamp(28px, 4.5vw, 60px);
+    align-items: start;
+  }
+  .cb-guidelines-card {
+    position: sticky;
+    top: 104px;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    padding: clamp(24px, 2.4vw, 32px);
+    box-shadow: 0 24px 54px oklch(0 0 0 / 45%);
+  }
+  .cb-guidelines-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--primary-glow) 65%, transparent),
+      transparent
+    );
+  }
+  .cb-guidelines-head {
+    margin-bottom: 18px;
+  }
+  .cb-guidelines-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+  .cb-guidelines-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--soft);
+  }
+  .cb-guidelines-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .cb-submit-form-card {
+    box-shadow: 0 28px 64px oklch(0 0 0 / 50%);
+  }
+
   /* Closing */
   .cb-closing {
     background:
@@ -1826,10 +1997,12 @@
   }
 
   @media (max-width: 1000px) {
-    .cb-points-head {
+    .cb-points-head,
+    .cb-guidelines-card {
       position: static;
     }
-    .cb-split {
+    .cb-split,
+    .cb-submit-layout {
       grid-template-columns: 1fr;
     }
     .cb-about-stage {
@@ -1912,6 +2085,16 @@
     }
     .cb-nav-link {
       font-size: 12px;
+    }
+    .cb-nav-submit-btn {
+      gap: 6px;
+      padding: 7px 13px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .cb-nav-submit-btn svg {
+      width: 14px;
+      height: 14px;
     }
     .cb-nav-cta {
       padding: 7px 10px;

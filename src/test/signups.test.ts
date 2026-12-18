@@ -1,33 +1,85 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { audienceSchema, filmmakerSchema } from "@/lib/signups";
+import { audienceSchema, countWords, filmmakerSchema } from "@/lib/signups";
 import { saveAudience, saveFilmmaker } from "@/lib/signups.server";
 
-const filmmaker = { name: "Asha Das", email: "asha@example.com", phone: "+91 98765 43210" };
+const validSubmission = {
+  name: "Asha Das",
+  phone: "+91 98765 43210",
+  email: "asha@example.com",
+  state: "Assam",
+  country: "India",
+  filmTitle: "River Tales",
+  directorName: "Asha Das",
+  producerName: "Brahmaputra Studios",
+  filmCategory: "Feature Film" as const,
+  durationMinutes: 108,
+  language: "Assamese",
+  genre: "Drama",
+  completionYear: 2026,
+  screenerLink: "https://vimeo.com/123456789",
+  screenerPassword: "",
+  trailerLink: "",
+  synopsis: "A quiet river town navigates change as two siblings reunite after a decade.",
+  declaration: true,
+};
 
-describe("filmmaker registration", () => {
-  it("accepts name, email and phone without a profile link", () => {
-    expect(filmmakerSchema.safeParse(filmmaker).success).toBe(true);
-    expect(filmmakerSchema.safeParse({ ...filmmaker, profileLink: "" }).success).toBe(true);
+describe("film submission validation", () => {
+  it("accepts a complete film submission with optional password and trailer left blank", () => {
+    expect(filmmakerSchema.safeParse(validSubmission).success).toBe(true);
   });
 
-  it("accepts a profile link and rejects one that is not a link", () => {
+  it("validates screenerLink, trailerLink, category, duration, year, and declaration", () => {
     expect(
-      filmmakerSchema.safeParse({ ...filmmaker, profileLink: "imdb.com/name/nm123" }).success,
+      filmmakerSchema.safeParse({
+        ...validSubmission,
+        screenerPassword: "secret",
+        trailerLink: "https://youtube.com/watch?v=dQw4w9WgXcQ",
+      }).success,
     ).toBe(true);
-    expect(filmmakerSchema.safeParse({ ...filmmaker, profileLink: "not a link" }).success).toBe(
+
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, screenerLink: "not a link" }).success,
+    ).toBe(false);
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, trailerLink: "bad link" }).success,
+    ).toBe(false);
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, filmCategory: "Music Video" }).success,
+    ).toBe(false);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, durationMinutes: 0 }).success).toBe(
+      false,
+    );
+    expect(filmmakerSchema.safeParse({ ...validSubmission, completionYear: 1800 }).success).toBe(
+      false,
+    );
+    expect(filmmakerSchema.safeParse({ ...validSubmission, declaration: false }).success).toBe(false);
+  });
+
+  it("enforces the 300-word maximum on film synopsis", () => {
+    const withinLimit = Array.from({ length: 300 }, (_, i) => `word${i}`).join(" ");
+    const overLimit = Array.from({ length: 301 }, (_, i) => `word${i}`).join(" ");
+
+    expect(countWords(withinLimit)).toBe(300);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, synopsis: withinLimit }).success).toBe(
+      true,
+    );
+    expect(filmmakerSchema.safeParse({ ...validSubmission, synopsis: overLimit }).success).toBe(
       false,
     );
   });
 
-  it("requires name, email and phone", () => {
-    expect(filmmakerSchema.safeParse({ ...filmmaker, name: "" }).success).toBe(false);
-    expect(filmmakerSchema.safeParse({ ...filmmaker, email: "asha" }).success).toBe(false);
-    expect(filmmakerSchema.safeParse({ ...filmmaker, phone: "" }).success).toBe(false);
+  it("requires personal and film metadata fields", () => {
+    expect(filmmakerSchema.safeParse({ ...validSubmission, name: "" }).success).toBe(false);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, email: "asha" }).success).toBe(false);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, phone: "" }).success).toBe(false);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, state: "" }).success).toBe(false);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, country: "" }).success).toBe(false);
+    expect(filmmakerSchema.safeParse({ ...validSubmission, filmTitle: "" }).success).toBe(false);
   });
 });
 
 describe("audience early access", () => {
-  const viewer = { name: "Rahul", mobile: "9876543210", email: "rahul@example.com" };
+  const viewer = { name: "Rahul", mobile: "+91 9876543210", email: "rahul@example.com" };
 
   it("accepts name, mobile number and email", () => {
     expect(audienceSchema.safeParse(viewer).success).toBe(true);
@@ -58,7 +110,7 @@ describe("custom API submission", () => {
 
     const result = await saveAudience({
       name: "Rahul",
-      mobile: "9876543210",
+      mobile: "+91 9876543210",
       email: "rahul@example.com",
     });
 
@@ -69,14 +121,14 @@ describe("custom API submission", () => {
         method: "POST",
         body: JSON.stringify({
           name: "Rahul",
-          mobile_number: "9876543210",
+          mobile_number: "+91 9876543210",
           email: "rahul@example.com",
         }),
       }),
     );
   });
 
-  it("posts filmmaker signup payload to /api/filmmakers and handles API errors", async () => {
+  it("posts film submission payload to /api/filmmakers and maps API validation errors", async () => {
     vi.stubEnv("API_BASE_URL", "https://api.cinebenk.com");
     const fetchMock = vi
       .fn()
@@ -89,7 +141,7 @@ describe("custom API submission", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            detail: [{ loc: ["body", "email"], msg: "value is not a valid email" }],
+            detail: [{ loc: ["body", "screener_link"], msg: "invalid screener URL" }],
           }),
           {
             status: 422,
@@ -99,12 +151,7 @@ describe("custom API submission", () => {
       );
     vi.stubGlobal("fetch", fetchMock);
 
-    const okResult = await saveFilmmaker({
-      name: "Asha Das",
-      phone: "+91 98765 43210",
-      email: "asha@example.com",
-      profileLink: "",
-    });
+    const okResult = await saveFilmmaker(validSubmission);
     expect(okResult).toEqual({ ok: true, id: 2 });
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
@@ -115,20 +162,30 @@ describe("custom API submission", () => {
           name: "Asha Das",
           phone_number: "+91 98765 43210",
           email: "asha@example.com",
-          profile_link: null,
+          state_province: "Assam",
+          country: "India",
+          film_title: "River Tales",
+          director_name: "Asha Das",
+          producer_name: "Brahmaputra Studios",
+          film_category: "Feature Film",
+          duration_minutes: 108,
+          language: "Assamese",
+          genre: "Drama",
+          year_of_completion: 2026,
+          screener_link: "https://vimeo.com/123456789",
+          screener_password: null,
+          trailer_link: null,
+          synopsis: validSubmission.synopsis,
+          declaration_accepted: true,
         }),
       }),
     );
 
-    const errResult = await saveFilmmaker({
-      name: "Asha Das",
-      phone: "+91 98765 43210",
-      email: "asha@example.com",
-    });
+    const errResult = await saveFilmmaker(validSubmission);
     expect(errResult).toEqual({
       ok: false,
-      error: "value is not a valid email",
-      fieldErrors: { email: "value is not a valid email" },
+      error: "invalid screener URL",
+      fieldErrors: { screenerLink: "invalid screener URL" },
     });
   });
 });

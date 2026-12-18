@@ -1,4 +1,4 @@
-import { t as Link } from "../_libs/@tanstack/react-router~router-Bh42H6uC~terms-CXfQ-OAV~privacy-C9CBNlrS~routes-DcUCHXUp+[...].mjs";
+import { t as Link } from "../_libs/@tanstack/react-router~router-BT_da8tJ~terms-CXfQ-OAV~privacy-C9CBNlrS~routes-A-ryvkTp+[...].mjs";
 import { t as require_jsx_runtime } from "../_libs/react2.mjs";
 import { t as ArrowLeft } from "../_libs/lucide-react2.mjs";
 import { n as SiteFooter, t as BrandMark } from "./SiteFooter-jac5tdY5.mjs";

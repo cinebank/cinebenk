@@ -53,9 +53,11 @@ function buildCountryOptions(): CountryDialOption[] {
 export function CountryCodePicker({
   value,
   onChange,
+  disablePortal = false,
 }: {
   value: CountryCode;
   onChange: (iso: CountryCode, dialCode: string) => void;
+  disablePortal?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const options = useMemo(() => buildCountryOptions(), []);
@@ -83,6 +85,7 @@ export function CountryCodePicker({
         </PopoverTrigger>
         <PopoverContent
           align="start"
+          disablePortal={disablePortal}
           className="w-[300px] border-border bg-card p-0 text-card-foreground"
         >
           <Command className="bg-card text-card-foreground">
