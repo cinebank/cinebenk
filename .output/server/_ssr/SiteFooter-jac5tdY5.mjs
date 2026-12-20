@@ -1,4 +1,4 @@
-import { t as Link } from "../_libs/@tanstack/react-router~router-BT_da8tJ~terms-CXfQ-OAV~privacy-C9CBNlrS~routes-A-ryvkTp+[...].mjs";
+import { t as Link } from "../_libs/@tanstack/react-router~router-zhQMu2jN~terms-CXfQ-OAV~privacy-C9CBNlrS~routes-B5IJxWNF+[...].mjs";
 import { t as require_jsx_runtime } from "../_libs/react2.mjs";
 import { n as Globe, t as Mail } from "../_libs/lucide-react.mjs";
 //#region node_modules/.nitro/vite/services/ssr/assets/SiteFooter-jac5tdY5.js

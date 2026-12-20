@@ -1,13 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { audienceSchema, countWords, filmmakerSchema } from "@/lib/signups";
+import {
+  audienceSchema,
+  countWords,
+  filmmakerSchema,
+  getMaxCompletionYear,
+} from "@/lib/signups";
 import { saveAudience, saveFilmmaker } from "@/lib/signups.server";
 
 const validSubmission = {
   name: "Asha Das",
-  phone: "+91 98765 43210",
+  countryCode: "+91",
+  phone: "98765 43210",
   email: "asha@example.com",
   state: "Assam",
   country: "India",
+  profileLink: "",
   filmTitle: "River Tales",
   directorName: "Asha Das",
   producerName: "Brahmaputra Studios",
@@ -24,21 +31,42 @@ const validSubmission = {
 };
 
 describe("film submission validation", () => {
-  it("accepts a complete film submission with optional password and trailer left blank", () => {
+  it("accepts a complete film submission with optional profile link, password and trailer left blank", () => {
     expect(filmmakerSchema.safeParse(validSubmission).success).toBe(true);
   });
 
-  it("validates screenerLink, trailerLink, category, duration, year, and declaration", () => {
+  it("validates profileLink, screenerLink, trailerLink, category, duration, year, language, and declaration", () => {
+    const maxYear = getMaxCompletionYear();
+
     expect(
       filmmakerSchema.safeParse({
         ...validSubmission,
-        screenerPassword: "secret",
+        profileLink: "https://imdb.com/name/nm1234567",
+        screenerPassword: "a",
         trailerLink: "https://youtube.com/watch?v=dQw4w9WgXcQ",
+        durationMinutes: 1000,
+        completionYear: maxYear,
       }).success,
     ).toBe(true);
 
+    // Does not impose password rules or alter whitespace on screenerPassword
+    const withPassword = filmmakerSchema.safeParse({
+      ...validSubmission,
+      screenerPassword: "  pass with spaces  ",
+    });
+    expect(withPassword.success).toBe(true);
+    if (withPassword.success) {
+      expect(withPassword.data.screenerPassword).toBe("  pass with spaces  ");
+    }
+
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, profileLink: "not a link" }).success,
+    ).toBe(false);
     expect(
       filmmakerSchema.safeParse({ ...validSubmission, screenerLink: "not a link" }).success,
+    ).toBe(false);
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, screenerLink: "a.co" }).success,
     ).toBe(false);
     expect(
       filmmakerSchema.safeParse({ ...validSubmission, trailerLink: "bad link" }).success,
@@ -49,9 +77,18 @@ describe("film submission validation", () => {
     expect(filmmakerSchema.safeParse({ ...validSubmission, durationMinutes: 0 }).success).toBe(
       false,
     );
+    expect(filmmakerSchema.safeParse({ ...validSubmission, durationMinutes: 1001 }).success).toBe(
+      false,
+    );
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, language: "a".repeat(101) }).success,
+    ).toBe(false);
     expect(filmmakerSchema.safeParse({ ...validSubmission, completionYear: 1800 }).success).toBe(
       false,
     );
+    expect(
+      filmmakerSchema.safeParse({ ...validSubmission, completionYear: maxYear + 1 }).success,
+    ).toBe(false);
     expect(filmmakerSchema.safeParse({ ...validSubmission, declaration: false }).success).toBe(false);
   });
 
@@ -141,7 +178,13 @@ describe("custom API submission", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            detail: [{ loc: ["body", "screener_link"], msg: "invalid screener URL" }],
+            detail: [
+              { loc: ["body", "full_name"], msg: "invalid name" },
+              { loc: ["body", "mobile_number"], msg: "invalid mobile" },
+              { loc: ["body", "profile_link"], msg: "invalid profile link" },
+              { loc: ["body", "screener_link"], msg: "invalid screener URL" },
+              { loc: ["body", "rights_confirmed"], msg: "must confirm rights" },
+            ],
           }),
           {
             status: 422,
@@ -159,9 +202,10 @@ describe("custom API submission", () => {
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
-          name: "Asha Das",
-          phone_number: "+91 98765 43210",
+          full_name: "Asha Das",
           email: "asha@example.com",
+          country_code: "+91",
+          mobile_number: "98765 43210",
           state_province: "Assam",
           country: "India",
           film_title: "River Tales",
@@ -176,7 +220,8 @@ describe("custom API submission", () => {
           screener_password: null,
           trailer_link: null,
           synopsis: validSubmission.synopsis,
-          declaration_accepted: true,
+          rights_confirmed: true,
+          profile_link: null,
         }),
       }),
     );
@@ -184,8 +229,15 @@ describe("custom API submission", () => {
     const errResult = await saveFilmmaker(validSubmission);
     expect(errResult).toEqual({
       ok: false,
-      error: "invalid screener URL",
-      fieldErrors: { screenerLink: "invalid screener URL" },
+      error:
+        "invalid name; invalid mobile; invalid profile link; invalid screener URL; must confirm rights",
+      fieldErrors: {
+        name: "invalid name",
+        phone: "invalid mobile",
+        profileLink: "invalid profile link",
+        screenerLink: "invalid screener URL",
+        declaration: "must confirm rights",
+      },
     });
   });
 });

@@ -8,13 +8,14 @@ export type AudienceCreate = {
 
 export type AudienceResponse = AudienceCreate & {
   id: number;
-  created_at: string;
+  created_at: string | null;
 };
 
 export type FilmmakerCreate = {
-  name: string;
-  phone_number: string;
+  full_name: string;
   email: string;
+  country_code: string;
+  mobile_number: string;
   state_province: string;
   country: string;
   film_title: string;
@@ -29,12 +30,33 @@ export type FilmmakerCreate = {
   screener_password: string | null;
   trailer_link: string | null;
   synopsis: string;
-  declaration_accepted: boolean;
+  rights_confirmed: boolean;
+  profile_link: string | null;
 };
 
-export type FilmmakerResponse = FilmmakerCreate & {
+export type FilmmakerResponse = {
   id: number;
-  created_at: string;
+  name: string;
+  email: string;
+  country_code: string;
+  phone_number: string;
+  state_province: string;
+  country: string;
+  film_title: string;
+  director_name: string;
+  producer_name: string;
+  film_category: FilmCategory;
+  duration_minutes: number;
+  language: string;
+  genre: string;
+  year_of_completion: number;
+  screener_link: string;
+  screener_password: string | null;
+  trailer_link: string | null;
+  synopsis: string;
+  rights_confirmed: boolean;
+  profile_link: string | null;
+  created_at: string | null;
 };
 
 type ValidationErrorItem = {
@@ -50,11 +72,13 @@ const DEFAULT_API_BASE_URL = "https://api.cinebenk.com";
 
 const apiFieldToFormField: Record<string, string> = {
   name: "name",
+  full_name: "name",
+  country_code: "phone",
   mobile_number: "phone",
-  phone_number: "phone",
   email: "email",
   state_province: "state",
   country: "country",
+  profile_link: "profileLink",
   film_title: "filmTitle",
   director_name: "directorName",
   producer_name: "producerName",
@@ -67,7 +91,7 @@ const apiFieldToFormField: Record<string, string> = {
   screener_password: "screenerPassword",
   trailer_link: "trailerLink",
   synopsis: "synopsis",
-  declaration_accepted: "declaration",
+  rights_confirmed: "declaration",
 };
 
 export function getApiBaseUrl(): string {
@@ -158,9 +182,10 @@ export async function submitFilmmakerSignup(data: FilmmakerInput): Promise<Signu
   return postSubmission(
     "/api/filmmakers",
     {
-      name: data.name,
-      phone_number: data.phone,
+      full_name: data.name,
       email: data.email,
+      country_code: data.countryCode,
+      mobile_number: data.phone,
       state_province: data.state,
       country: data.country,
       film_title: data.filmTitle,
@@ -175,7 +200,8 @@ export async function submitFilmmakerSignup(data: FilmmakerInput): Promise<Signu
       screener_password: data.screenerPassword ? data.screenerPassword : null,
       trailer_link: data.trailerLink ? data.trailerLink : null,
       synopsis: data.synopsis,
-      declaration_accepted: data.declaration,
+      rights_confirmed: data.declaration,
+      profile_link: data.profileLink ? data.profileLink : null,
     },
     data.trap,
   );

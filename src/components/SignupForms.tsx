@@ -31,6 +31,7 @@ import {
   countWords,
   FILM_CATEGORIES,
   filmmakerSchema,
+  getMaxCompletionYear,
   type AudienceInput,
   type FilmCategory,
   type FilmmakerInput,
@@ -42,7 +43,7 @@ import {
 } from "@/lib/signups.api";
 import { registerFilmmaker, requestEarlyAccess } from "@/lib/signups.functions";
 
-type FieldKey = keyof Omit<FilmmakerInput, "trap">;
+type FieldKey = keyof Omit<FilmmakerInput, "trap" | "countryCode">;
 type Errors = Partial<Record<FieldKey, string>>;
 type AudienceFieldKey = "name" | "phone" | "email";
 type AudienceErrors = Partial<Record<AudienceFieldKey, string>>;
@@ -200,13 +201,14 @@ export function FilmSubmissionForm() {
       return typeof entry === "string" ? entry : "";
     };
 
-    const fullPhone = formatPhoneWithCountryCode(value("countryCode") || "+91", value("phone"));
     const parsed = filmmakerSchema.safeParse({
       name: value("name"),
-      phone: fullPhone,
+      countryCode: value("countryCode") || "+91",
+      phone: value("phone"),
       email: value("email"),
       state: value("state"),
       country: value("country"),
+      profileLink: value("profileLink"),
       filmTitle: value("filmTitle"),
       directorName: value("directorName"),
       producerName: value("producerName"),
@@ -224,7 +226,7 @@ export function FilmSubmissionForm() {
     });
 
     if (!parsed.success) {
-      const nextErrors = fieldErrors<FieldKey>(parsed.error);
+      const nextErrors = fieldErrors<FieldKey>(parsed.error, { countryCode: "phone" });
       console.warn("[FilmSubmission] validation failed:", nextErrors);
       setErrors(nextErrors);
       const firstKey = Object.keys(nextErrors)[0];
@@ -289,6 +291,7 @@ export function FilmSubmissionForm() {
                     id="submit-name"
                     name="name"
                     type="text"
+                    maxLength={150}
                     placeholder="Your full name"
                     autoComplete="name"
                     required
@@ -303,6 +306,7 @@ export function FilmSubmissionForm() {
                     id="submit-email"
                     name="email"
                     type="email"
+                    maxLength={200}
                     placeholder="you@example.com"
                     autoComplete="email"
                     required
@@ -330,6 +334,7 @@ export function FilmSubmissionForm() {
                     id="submit-phone"
                     name="phone"
                     type="tel"
+                    maxLength={25}
                     placeholder="98765 43210"
                     autoComplete="tel-national"
                     required
@@ -346,6 +351,7 @@ export function FilmSubmissionForm() {
                     id="submit-state"
                     name="state"
                     type="text"
+                    maxLength={120}
                     placeholder="e.g. Maharashtra, California"
                     autoComplete="address-level1"
                     required
@@ -360,6 +366,7 @@ export function FilmSubmissionForm() {
                     id="submit-country"
                     name="country"
                     type="text"
+                    maxLength={120}
                     placeholder="e.g. India, United States"
                     autoComplete="country-name"
                     required
@@ -369,6 +376,20 @@ export function FilmSubmissionForm() {
                   />
                 </FormField>
               </div>
+
+              <FormField id="submit-profileLink" label="Profile Link" optional error={errors.profileLink}>
+                <Input
+                  id="submit-profileLink"
+                  name="profileLink"
+                  type="url"
+                  maxLength={500}
+                  placeholder="Personal website, IMDb, portfolio, or social profile URL"
+                  autoComplete="url"
+                  onChange={() => clearError("profileLink")}
+                  {...fieldAria("submit", "profileLink", errors.profileLink)}
+                  className={inputClass}
+                />
+              </FormField>
             </fieldset>
 
             {/* Film Information */}
@@ -383,6 +404,7 @@ export function FilmSubmissionForm() {
                   id="submit-filmTitle"
                   name="filmTitle"
                   type="text"
+                  maxLength={255}
                   placeholder="Enter the title of your film"
                   required
                   onChange={() => clearError("filmTitle")}
@@ -401,6 +423,7 @@ export function FilmSubmissionForm() {
                     id="submit-directorName"
                     name="directorName"
                     type="text"
+                    maxLength={150}
                     placeholder="Full name of director"
                     required
                     onChange={() => clearError("directorName")}
@@ -418,6 +441,7 @@ export function FilmSubmissionForm() {
                     id="submit-producerName"
                     name="producerName"
                     type="text"
+                    maxLength={200}
                     placeholder="Producer or banner name"
                     required
                     onChange={() => clearError("producerName")}
@@ -467,7 +491,7 @@ export function FilmSubmissionForm() {
                     name="durationMinutes"
                     type="number"
                     min={1}
-                    max={600}
+                    max={1000}
                     step={1}
                     placeholder="e.g. 95"
                     required
@@ -484,6 +508,7 @@ export function FilmSubmissionForm() {
                     id="submit-language"
                     name="language"
                     type="text"
+                    maxLength={100}
                     placeholder="e.g. Assamese, Hindi"
                     required
                     onChange={() => clearError("language")}
@@ -497,6 +522,7 @@ export function FilmSubmissionForm() {
                     id="submit-genre"
                     name="genre"
                     type="text"
+                    maxLength={150}
                     placeholder="e.g. Drama, Thriller"
                     required
                     onChange={() => clearError("genre")}
@@ -515,7 +541,7 @@ export function FilmSubmissionForm() {
                     name="completionYear"
                     type="number"
                     min={1900}
-                    max={new Date().getFullYear() + 1}
+                    max={getMaxCompletionYear()}
                     step={1}
                     placeholder="e.g. 2026"
                     required
@@ -536,6 +562,7 @@ export function FilmSubmissionForm() {
                     id="submit-screenerLink"
                     name="screenerLink"
                     type="url"
+                    maxLength={500}
                     placeholder="Private or unlisted Vimeo / Drive URL"
                     required
                     onChange={() => clearError("screenerLink")}
@@ -572,6 +599,7 @@ export function FilmSubmissionForm() {
                   id="submit-trailerLink"
                   name="trailerLink"
                   type="url"
+                  maxLength={500}
                   placeholder="YouTube or Vimeo trailer URL"
                   onChange={() => clearError("trailerLink")}
                   {...fieldAria("submit", "trailerLink", errors.trailerLink)}

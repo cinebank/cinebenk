@@ -1,7 +1,7 @@
 import { n as __toESM } from "../_runtime.mjs";
 import { t as require_react } from "./react.mjs";
 import { t as require_jsx_runtime } from "./react2.mjs";
-import { a as Primitive } from "./@radix-ui/react-checkbox~routes-A-ryvkTp+[...].mjs";
+import { a as Primitive } from "./@radix-ui/react-checkbox~routes-B5IJxWNF+[...].mjs";
 //#region node_modules/@radix-ui/react-label/dist/index.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();

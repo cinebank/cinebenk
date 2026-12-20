@@ -15,6 +15,10 @@ export function countWords(text: string): number {
   return trimmed.split(/\s+/).length;
 }
 
+export function getMaxCompletionYear(): number {
+  return new Date().getFullYear() + 2;
+}
+
 const linkPattern = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?([/?#]\S*)?$/i;
 
 const name = z
@@ -36,12 +40,28 @@ const phone = z
   .regex(/^\+?[\d\s()-]{7,25}$/, "Please enter a valid mobile number")
   .refine((v) => v.replace(/\D/g, "").length >= 7, "Please enter a valid mobile number");
 
+const countryCode = z
+  .string()
+  .trim()
+  .min(1, "Please select a country code")
+  .max(10, "Country code is too long")
+  .default("+91");
+
+const mobileNumber = z
+  .string()
+  .trim()
+  .min(5, "Please enter a valid mobile number")
+  .max(25, "Mobile number is too long")
+  .regex(/^\+?[\d\s()-]{5,25}$/, "Please enter a valid mobile number")
+  .refine((v) => v.replace(/\D/g, "").length >= 5, "Please enter a valid mobile number");
+
 // Hidden field a person leaves empty; bots fill it.
 const trap = z.string().max(200).optional();
 
 export const filmmakerSchema = z.object({
   name,
-  phone,
+  countryCode,
+  phone: mobileNumber,
   email,
   state: z
     .string()
@@ -53,11 +73,17 @@ export const filmmakerSchema = z.object({
     .trim()
     .min(2, "Please enter your country")
     .max(120, "Country name is too long"),
+  profileLink: z
+    .string()
+    .trim()
+    .max(500, "Profile link is too long")
+    .refine((v) => v === "" || linkPattern.test(v), "Please enter a valid profile link")
+    .optional(),
   filmTitle: z
     .string()
     .trim()
     .min(1, "Please enter the film title")
-    .max(200, "Film title is too long"),
+    .max(255, "Film title is too long"),
   directorName: z
     .string()
     .trim()
@@ -75,33 +101,32 @@ export const filmmakerSchema = z.object({
     .number({ message: "Please enter duration in minutes" })
     .int("Duration must be a whole number of minutes")
     .min(1, "Duration must be at least 1 minute")
-    .max(600, "Duration must be 600 minutes or less"),
+    .max(1000, "Duration must be 1000 minutes or less"),
   language: z
     .string()
     .trim()
     .min(2, "Please enter the film language")
-    .max(120, "Language is too long"),
+    .max(100, "Language is too long"),
   genre: z
     .string()
     .trim()
     .min(2, "Please enter the film genre")
-    .max(120, "Genre is too long"),
+    .max(150, "Genre is too long"),
   completionYear: z.coerce
     .number({ message: "Please enter the year of completion" })
     .int("Year must be a whole number")
     .min(1900, "Please enter a valid year")
-    .max(new Date().getFullYear() + 1, "Please enter a valid completion year"),
+    .refine((year) => year <= getMaxCompletionYear(), {
+      error: () => `Year cannot be later than ${getMaxCompletionYear()}`,
+    }),
   screenerLink: z
     .string()
     .trim()
-    .min(1, "Please provide a private or unlisted screener link")
+    .min(5, "Please provide a valid private or unlisted screener link")
     .max(500, "Link is too long")
     .refine((v) => linkPattern.test(v), "Please enter a valid screener link"),
-  screenerPassword: z
-    .string()
-    .trim()
-    .max(200, "Screener password is too long")
-    .optional(),
+  // Screener lock password supplied by the filmmaker — no password validation rules.
+  screenerPassword: z.string().optional(),
   trailerLink: z
     .string()
     .trim()

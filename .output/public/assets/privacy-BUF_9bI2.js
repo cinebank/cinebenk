@@ -1,0 +1,1 @@
+import{d as e}from"./index-DXothVd9.js";import{t}from"./LegalPage-DpEWihv2.js";var n=e(),r=()=>(0,n.jsx)(t,{title:`Privacy Policy`});export{r as component};
